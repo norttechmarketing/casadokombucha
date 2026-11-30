@@ -1,4 +1,5 @@
-(() => {
+(async () => {
+  await window.siteMediaReady;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const compact=matchMedia('(max-width:760px), (pointer:coarse)').matches;
   const masks=new Map(),states=new Set();

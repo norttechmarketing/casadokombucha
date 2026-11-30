@@ -9,7 +9,8 @@
       "image": "/assets/acerola-gelada.webp",
       "ingredient": "/assets/ingredientes-acerola-laranja.webp",
       "light": "#ffe1c8",
-      "dark": "#efb193"
+      "dark": "#efb193",
+      "description": "Cítrico e vibrante."
     },
     {
       "id": "artesanal",
@@ -21,7 +22,8 @@
       "image": "/assets/artesanal-gelada.webp",
       "ingredient": "/assets/ingredientes-flores-azuis.webp",
       "light": "#d5ecfd",
-      "dark": "#99bbdf"
+      "dark": "#99bbdf",
+      "description": "Leve e delicado."
     },
     {
       "id": "hibisco",
@@ -32,7 +34,8 @@
       "image": "/assets/hibisco-gelada.webp",
       "ingredient": "/assets/ingredientes-hibisco-canela.webp",
       "light": "#f9d8e0",
-      "dark": "#d89cab"
+      "dark": "#d89cab",
+      "description": "Floral com toque de especiaria."
     },
     {
       "id": "malzbier",
@@ -43,7 +46,8 @@
       "image": "/assets/sabor-malzbier.webp",
       "ingredient": null,
       "light": "#e7d9cb",
-      "dark": "#c9ad95"
+      "dark": "#c9ad95",
+      "description": "Intenso e encorpado."
     },
     {
       "id": "maca-verde",
@@ -54,7 +58,8 @@
       "image": "/assets/sabor-maca-verde.webp",
       "ingredient": "/assets/ingredientes-maca-verde.webp",
       "light": "#edf1cd",
-      "dark": "#cbd8a7"
+      "dark": "#cbd8a7",
+      "description": "Frutado e refrescante."
     },
     {
       "id": "limao",
@@ -65,7 +70,8 @@
       "image": "/assets/sabor-limao.webp",
       "ingredient": "/assets/ingredientes-limao.webp",
       "light": "#f0f1cf",
-      "dark": "#cfdaa9"
+      "dark": "#cfdaa9",
+      "description": "Cítrico e refrescante."
     },
     {
       "id": "abacaxi",
@@ -76,7 +82,8 @@
       "image": "/assets/sabor-abacaxi.webp",
       "ingredient": "/assets/ingredientes-abacaxi.webp",
       "light": "#fff1c4",
-      "dark": "#ead99d"
+      "dark": "#ead99d",
+      "description": "Tropical e frutado."
     },
     {
       "id": "abacaxi-hortela",
@@ -87,7 +94,8 @@
       "image": "/assets/sabor-abacaxi-hortela.webp",
       "ingredient": "/assets/ingredientes-abacaxi-hortela.webp",
       "light": "#edf2d2",
-      "dark": "#c2d6ad"
+      "dark": "#c2d6ad",
+      "description": "Tropical com frescor de hortelã."
     },
     {
       "id": "detox",
@@ -98,7 +106,8 @@
       "image": "/assets/sabor-detox.webp",
       "ingredient": "/assets/ingredientes-detox.webp",
       "light": "#e5eed7",
-      "dark": "#bcd1a9"
+      "dark": "#bcd1a9",
+      "description": "Fresco e herbal."
     },
     {
       "id": "gengibre",
@@ -109,7 +118,8 @@
       "image": "/assets/sabor-gengibre.webp",
       "ingredient": "/assets/ingredientes-gengibre.webp",
       "light": "#f6e6c9",
-      "dark": "#dec39a"
+      "dark": "#dec39a",
+      "description": "Aromático e marcante."
     },
     {
       "id": "guarana",
@@ -120,7 +130,8 @@
       "image": "/assets/sabor-guarana.webp",
       "ingredient": "/assets/ingredientes-guarana.webp",
       "light": "#f6e4ce",
-      "dark": "#ddbc97"
+      "dark": "#ddbc97",
+      "description": "Suave e aromático."
     },
     {
       "id": "laranja",
@@ -131,7 +142,8 @@
       "image": "/assets/sabor-laranja.webp",
       "ingredient": "/assets/ingredientes-laranja.webp",
       "light": "#ffe5c9",
-      "dark": "#efbe95"
+      "dark": "#efbe95",
+      "description": "Cítrico e frutado."
     },
     {
       "id": "manga",
@@ -142,7 +154,8 @@
       "image": "/assets/sabor-manga.webp",
       "ingredient": "/assets/ingredientes-manga.webp",
       "light": "#ffebbd",
-      "dark": "#ecc88c"
+      "dark": "#ecc88c",
+      "description": "Tropical e envolvente."
     },
     {
       "id": "maracuja",
@@ -153,7 +166,8 @@
       "image": "/assets/sabor-maracuja.webp",
       "ingredient": "/assets/ingredientes-maracuja.webp",
       "light": "#fff0be",
-      "dark": "#e7d18c"
+      "dark": "#e7d18c",
+      "description": "Tropical com toque cítrico."
     },
     {
       "id": "vinho-tinto",
@@ -164,7 +178,8 @@
       "image": "/assets/sabor-vinho-tinto.webp",
       "ingredient": "/assets/ingredientes-uvas.webp",
       "light": "#eddae1",
-      "dark": "#cfacb8"
+      "dark": "#cfacb8",
+      "description": "Intenso e frutado."
     },
     {
       "id": "uva-bordo",
@@ -175,7 +190,8 @@
       "image": "/assets/sabor-uva-bordo.webp",
       "ingredient": "/assets/ingredientes-uvas.webp",
       "light": "#e9dbea",
-      "dark": "#c5a8cb"
+      "dark": "#c5a8cb",
+      "description": "Frutado e marcante."
     },
     {
       "id": "quentao",
@@ -186,7 +202,8 @@
       "image": "/assets/sabor-quentao.webp",
       "ingredient": "/assets/ingredientes-quentao.webp",
       "light": "#f0dcd3",
-      "dark": "#d7b3a7"
+      "dark": "#d7b3a7",
+      "description": "Aromático e especiado."
     },
     {
       "id": "frutas-vermelhas",
@@ -197,7 +214,8 @@
       "image": "/assets/sabor-frutas-vermelhas.webp",
       "ingredient": "/assets/ingredientes-frutas-vermelhas.webp",
       "light": "#f8dfe5",
-      "dark": "#e2b4c0"
+      "dark": "#e2b4c0",
+      "description": "Frutado e vibrante."
     },
     {
       "id": "goiaba",
@@ -208,7 +226,8 @@
       "image": "/assets/sabor-goiaba.webp",
       "ingredient": "/assets/ingredientes-goiaba.webp",
       "light": "#ffe0d6",
-      "dark": "#e9b6a6"
+      "dark": "#e9b6a6",
+      "description": "Tropical e delicado."
     },
     {
       "id": "caju",
@@ -219,7 +238,8 @@
       "image": "/assets/sabor-caju.webp",
       "ingredient": "/assets/ingredientes-caju.webp",
       "light": "#fff0ce",
-      "dark": "#e5c99b"
+      "dark": "#e5c99b",
+      "description": "Tropical e suave."
     }
   ],
   "videos": [

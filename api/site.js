@@ -11,7 +11,7 @@ const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}
 const dev=()=>!process.env.VERCEL&&process.env.SITE_STORAGE_DIR;
 const secret=()=>process.env.ADMIN_SESSION_SECRET||process.env.BLOB_READ_WRITE_TOKEN;
 const configured=()=>!!(process.env.ADMIN_PASSWORD_HASH&&secret()&&(dev()||process.env.BLOB_READ_WRITE_TOKEN));
-const initial=()=>({revision:'initial',products:Object.fromEntries([...ids].map(id=>[id,null])),videos:catalog.videos,updatedAt:null});
+const initial=()=>({revision:'initial',products:Object.fromEntries([...ids].map(id=>[id,null])),descriptions:{},customProducts:[],videos:catalog.videos,updatedAt:null});
 const fail=(status,message)=>{const e=new Error(message);e.status=status;throw e};
 const imageType=bytes=>bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'image/webp':bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?'image/png':bytes[0]===255&&bytes[1]===216&&bytes[2]===255?'image/jpeg':null;
 const equal=(a,b)=>{const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y)};
@@ -49,7 +49,8 @@ function youtube(value){
     const id=host==='youtu.be'?u.pathname.split('/')[1]:u.searchParams.get('v')||(/^(?:\/shorts\/|\/embed\/|\/live\/)([\w-]+)/.exec(u.pathname)?.[1]);return /^[\w-]{11}$/.test(id||'')?id:null;
   }catch{return null}
 }
-function publicData(data){const products={};for(const p of catalog.products)if(data.products[p.id])for(const id of p.targets)products[id]=`/api/site?action=image&id=${data.products[p.id]}`;return{revision:data.revision,products,videos:data.videos}}
+function publicData(data){const products={},descriptions={};for(const p of catalog.products)for(const id of p.targets){if(data.products[p.id])products[id]=`/api/site?action=image&id=${data.products[p.id]}`;if(Object.hasOwn(data.descriptions||{},p.id))descriptions[id]=data.descriptions[p.id]}
+  return{revision:data.revision,products,descriptions,customProducts:data.customProducts||[],videos:data.videos}}
 let queue=Promise.resolve();
 const locked=async callback=>{const previous=queue;let release;queue=new Promise(r=>release=r);await previous;try{return await callback()}finally{release()}};
 
@@ -86,18 +87,21 @@ export default async function handler(req,res){
     }
     if(!session(req))fail(401,'Entre novamente para continuar.');
     if(action==='upload'){
-      const data=await body(req);if(!ids.has(data.product)||typeof data.image!=='string'||data.image.length>2800000||!/^[A-Za-z0-9+/]+={0,2}$/.test(data.image))fail(400,'Foto inválida.');
+      const data=await body(req);if((!ids.has(data.product)&&!/^custom-[a-f0-9-]{36}$/.test(data.product||''))||typeof data.image!=='string'||data.image.length>2800000||!/^[A-Za-z0-9+/]+={0,2}$/.test(data.image))fail(400,'Foto inválida.');
       const bytes=Buffer.from(data.image,'base64'),type=imageType(bytes);if(bytes.length>2000000||!type)fail(400,'Escolha uma foto válida em JPG, PNG, WebP, GIF ou AVIF.');
       const id=randomUUID();if(dev()){await mkdir(path.join(dev(),'images'),{recursive:true});await writeFile(path.join(dev(),'images',id+'.image'),bytes)}else await put('photos/'+id+'.image',bytes,{access:'private',addRandomSuffix:false,contentType:type});
       return json(200,{id,url:`/api/site?action=image&id=${id}`});
     }
     if(action==='save'){
-      const input=await body(req);if(!input.products||typeof input.products!=='object'||!Array.isArray(input.videos)||input.videos.length!==3)fail(400,'Confira as fotos e os três links de vídeo.');
+      const input=await body(req);if(!input.products||typeof input.products!=='object'||!Array.isArray(input.videos)||input.videos.length>3)fail(400,'Confira as fotos e os links de vídeo.');
       const products={};for(const id of ids){const value=input.products[id];if(value!==null&&!UUID.test(value||''))fail(400,'Uma das fotos é inválida.');products[id]=value}
-      const videos=input.videos.map(youtube);if(videos.some(v=>!v))fail(400,'Cole um link válido do YouTube em cada vídeo.');
+      const videos=[0,1,2].map(i=>input.videos[i]==null||input.videos[i]===''?null:youtube(input.videos[i]));if(input.videos.some((v,i)=>v!=null&&v!==''&&!videos[i]))fail(400,'Cole um link válido do YouTube ou deixe o campo vazio.');
+      const descriptions={};for(const p of catalog.products){const value=input.descriptions?.[p.id];if(value!==undefined){if(typeof value!=='string'||[...value].length>35)fail(400,'As descrições devem ter até 35 caracteres.');descriptions[p.id]=value.trim()}}
+      if(!Array.isArray(input.customProducts||[])||(input.customProducts||[]).length>50)fail(400,'Você pode adicionar até 50 produtos.');
+      const customIds=new Set(),customProducts=(input.customProducts||[]).map(p=>{if(!p||!/^custom-[a-f0-9-]{36}$/.test(p.id||'')||customIds.has(p.id)||typeof p.name!=='string'||!p.name.trim()||[...p.name.trim()].length>35||typeof p.description!=='string'||[...p.description].length>35||!UUID.test(p.image||''))fail(400,'Confira nome, foto e descrição dos novos produtos.');customIds.add(p.id);return{id:p.id,name:p.name.trim(),description:p.description.trim(),image:p.image}});
       return await locked(async()=>{const current=await load();if(input.revision!==current.data.revision)fail(409,'O site foi alterado em outra janela. Atualize o painel antes de salvar.');
-        for(const value of Object.values(products).filter(Boolean)){if(dev()){try{await readFile(path.join(dev(),'images',value+'.image'))}catch{fail(400,'Uma foto enviada não foi encontrada. Tente enviá-la novamente.')}}else {const photo=await get('photos/'+value+'.image',{access:'private'});if(!photo)fail(400,'Uma foto enviada não foi encontrada.');await photo.stream.cancel()}}
-        const data={revision:randomUUID(),products,videos,updatedAt:new Date().toISOString()};await write(data,current.etag);return json(200,data)});
+        for(const value of [...Object.values(products),...customProducts.map(p=>p.image)].filter(Boolean)){if(dev()){try{await readFile(path.join(dev(),'images',value+'.image'))}catch{fail(400,'Uma foto enviada não foi encontrada. Tente enviá-la novamente.')}}else {const photo=await get('photos/'+value+'.image',{access:'private'});if(!photo)fail(400,'Uma foto enviada não foi encontrada.');await photo.stream.cancel()}}
+        const data={revision:randomUUID(),products,descriptions,customProducts,videos,updatedAt:new Date().toISOString()};await write(data,current.etag);return json(200,data)});
     }
     fail(404,'Endereço não encontrado.');
   }catch(error){

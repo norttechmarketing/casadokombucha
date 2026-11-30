@@ -586,3 +586,5 @@ body{overflow-x:clip}
 .flavor-photo[data-custom-image] .flavor-bottle>img:not(.flavor-ingredients){object-fit:contain}
 .flavor-photo[data-custom-image] .flavor-ingredients,.flavor-photo[data-custom-image] .product-fizz-canvas{display:none}
 
+
+.video-break[hidden]{display:none!important}.video-break[data-count="1"],.video-break[data-count="2"]{display:flex;justify-content:center;flex-wrap:wrap}.video-break[data-count="1"]>.video-slot,.video-break[data-count="2"]>.video-slot{flex:0 1 calc((100% - 48px)/3);min-width:0}@media(max-width:680px){.video-break[data-count="1"]>.video-slot,.video-break[data-count="2"]>.video-slot{flex-basis:100%;max-width:480px}}

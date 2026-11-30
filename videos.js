@@ -1,4 +1,5 @@
-(() => {
+(async () => {
+  await window.siteMediaReady;
   let api,playing;
   function loadApi(){
     if(window.YT?.Player)return Promise.resolve(window.YT);

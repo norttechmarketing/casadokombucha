@@ -6,3 +6,5 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #login-button{margin-top:18px}
+
+.restore-media{display:block;margin-top:24px;border:1px solid var(--green);background:transparent;color:var(--green);border-radius:30px;padding:12px 18px;min-height:44px}.product-fields{margin-top:16px}.product-fields label{margin-top:12px}.product-fields input{font-size:16px;padding:10px;min-width:0}.character-count{display:block;text-align:right;color:#456650;font-size:11px;margin-top:4px}.add-product{min-height:150px;align-self:stretch;border:1px dashed #19492e66;border-radius:18px;background:#e8eddc66;color:var(--green);font-size:64px;font-weight:400;transition:background .2s}.add-product:hover{background:#dce7cd}.remove-product,.reset-video{display:block;margin:12px auto 0;min-height:40px;border:0;background:transparent;color:var(--green);text-decoration:underline;font-size:13px}.photo-preview.custom .bottle:not([src]),.photo-preview.custom .bottle[src=""]{visibility:hidden}

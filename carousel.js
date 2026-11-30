@@ -1,4 +1,5 @@
-(() => {
+(async () => {
+  await window.siteMediaReady;
   const viewport=document.querySelector('.product-carousel');
   if(!viewport)return;
   const track=viewport.querySelector('.flavor-grid'),originals=[...track.children];
