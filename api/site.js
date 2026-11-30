@@ -12,6 +12,8 @@ const dev=()=>!process.env.VERCEL&&process.env.SITE_STORAGE_DIR;
 const secret=()=>process.env.ADMIN_SESSION_SECRET||process.env.BLOB_READ_WRITE_TOKEN;
 const configured=()=>!!(process.env.ADMIN_PASSWORD_HASH&&secret()&&(dev()||process.env.BLOB_READ_WRITE_TOKEN));
 const initial=()=>({revision:'initial',products:Object.fromEntries([...ids].map(id=>[id,null])),names:{},removedProducts:[],descriptions:{},customProducts:[],videos:catalog.videos,updatedAt:null});
+const version=data=>({revision:data.revision,products:data.products,names:data.names||{},removedProducts:data.removedProducts||[],descriptions:data.descriptions||{},customProducts:data.customProducts||[],videos:data.videos,updatedAt:data.updatedAt});
+const managed=data=>({catalog,...version(data),hasPrevious:!!data.previous,previousUpdatedAt:data.previous?.updatedAt||null});
 const fail=(status,message)=>{const e=new Error(message);e.status=status;throw e};
 const imageType=bytes=>bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'image/webp':bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?'image/png':bytes[0]===255&&bytes[1]===216&&bytes[2]===255?'image/jpeg':null;
 const equal=(a,b)=>{const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y)};
@@ -62,7 +64,8 @@ export default async function handler(req,res){
     if(req.method==='GET'){
       if(action==='session')return json(200,{configured:configured(),authenticated:session(req)});
       if(action==='content')return json(200,publicData((await load()).data));
-      if(action==='manage'){if(!session(req))fail(401,'Entre novamente para continuar.');return json(200,{catalog,...(await load()).data})}
+      if(action==='manage'){if(!session(req))fail(401,'Entre novamente para continuar.');return json(200,managed((await load()).data))}
+      if(action==='previous'){if(!session(req))fail(401,'Entre novamente para continuar.');const current=(await load()).data;if(!current.previous)fail(404,'A versão anterior ficará disponível após o próximo salvamento.');return json(200,{current:managed(current),previous:version(current.previous)})}
       if(action==='image'){
         const id=url.searchParams.get('id');if(!UUID.test(id||''))fail(404,'Foto não encontrada.');
         let bytes;if(dev()){try{bytes=await readFile(path.join(dev(),'images',id+'.image'))}catch{fail(404,'Foto não encontrada.')}}else{const result=await get('photos/'+id+'.image',{access:'private'});if(!result)fail(404,'Foto não encontrada.');bytes=Buffer.from(await new Response(result.stream).arrayBuffer())}
@@ -103,7 +106,7 @@ export default async function handler(req,res){
       const customIds=new Set(),customProducts=(input.customProducts||[]).map(p=>{if(!p||!/^custom-[a-f0-9-]{36}$/.test(p.id||'')||customIds.has(p.id)||typeof p.name!=='string'||!p.name.trim()||[...p.name.trim()].length>35||typeof p.description!=='string'||[...p.description].length>35||!UUID.test(p.image||''))fail(400,'Confira nome, foto e descrição dos novos produtos.');customIds.add(p.id);return{id:p.id,name:p.name.trim(),description:p.description.trim(),image:p.image}});
       return await locked(async()=>{const current=await load();if(input.revision!==current.data.revision)fail(409,'O site foi alterado em outra janela. Atualize o painel antes de salvar.');
         for(const value of [...Object.values(products),...customProducts.map(p=>p.image)].filter(Boolean)){if(dev()){try{await readFile(path.join(dev(),'images',value+'.image'))}catch{fail(400,'Uma foto enviada não foi encontrada. Tente enviá-la novamente.')}}else {const photo=await get('photos/'+value+'.image',{access:'private'});if(!photo)fail(400,'Uma foto enviada não foi encontrada.');await photo.stream.cancel()}}
-        const data={revision:randomUUID(),products,names,removedProducts,descriptions,customProducts,videos,updatedAt:new Date().toISOString()};await write(data,current.etag);return json(200,data)});
+        const data={revision:randomUUID(),products,names,removedProducts,descriptions,customProducts,videos,updatedAt:new Date().toISOString(),previous:version(current.data)};await write(data,current.etag);return json(200,managed(data))});
     }
     fail(404,'Endereço não encontrado.');
   }catch(error){
