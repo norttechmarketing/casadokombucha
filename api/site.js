@@ -11,7 +11,7 @@ const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}
 const dev=()=>!process.env.VERCEL&&process.env.SITE_STORAGE_DIR;
 const secret=()=>process.env.ADMIN_SESSION_SECRET||process.env.BLOB_READ_WRITE_TOKEN;
 const configured=()=>!!(process.env.ADMIN_PASSWORD_HASH&&secret()&&(dev()||process.env.BLOB_READ_WRITE_TOKEN));
-const initial=()=>({revision:'initial',products:Object.fromEntries([...ids].map(id=>[id,null])),descriptions:{},customProducts:[],videos:catalog.videos,updatedAt:null});
+const initial=()=>({revision:'initial',products:Object.fromEntries([...ids].map(id=>[id,null])),names:{},removedProducts:[],descriptions:{},customProducts:[],videos:catalog.videos,updatedAt:null});
 const fail=(status,message)=>{const e=new Error(message);e.status=status;throw e};
 const imageType=bytes=>bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP'?'image/webp':bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?'image/png':bytes[0]===255&&bytes[1]===216&&bytes[2]===255?'image/jpeg':null;
 const equal=(a,b)=>{const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y)};
@@ -49,8 +49,8 @@ function youtube(value){
     const id=host==='youtu.be'?u.pathname.split('/')[1]:u.searchParams.get('v')||(/^(?:\/shorts\/|\/embed\/|\/live\/)([\w-]+)/.exec(u.pathname)?.[1]);return /^[\w-]{11}$/.test(id||'')?id:null;
   }catch{return null}
 }
-function publicData(data){const products={},descriptions={};for(const p of catalog.products)for(const id of p.targets){if(data.products[p.id])products[id]=`/api/site?action=image&id=${data.products[p.id]}`;if(Object.hasOwn(data.descriptions||{},p.id))descriptions[id]=data.descriptions[p.id]}
-  return{revision:data.revision,products,descriptions,customProducts:data.customProducts||[],videos:data.videos}}
+function publicData(data){const products={},descriptions={},names={},removedProducts=[];for(const p of catalog.products)for(const id of p.targets){if(data.products[p.id])products[id]=`/api/site?action=image&id=${data.products[p.id]}`;if(Object.hasOwn(data.descriptions||{},p.id))descriptions[id]=data.descriptions[p.id];if(Object.hasOwn(data.names||{},p.id))names[id]=data.names[p.id];if((data.removedProducts||[]).includes(p.id))removedProducts.push(id)}
+  return{revision:data.revision,products,descriptions,names,removedProducts,customProducts:data.customProducts||[],videos:data.videos}}
 let queue=Promise.resolve();
 const locked=async callback=>{const previous=queue;let release;queue=new Promise(r=>release=r);await previous;try{return await callback()}finally{release()}};
 
@@ -97,11 +97,13 @@ export default async function handler(req,res){
       const products={};for(const id of ids){const value=input.products[id];if(value!==null&&!UUID.test(value||''))fail(400,'Uma das fotos é inválida.');products[id]=value}
       const videos=[0,1,2].map(i=>input.videos[i]==null||input.videos[i]===''?null:youtube(input.videos[i]));if(input.videos.some((v,i)=>v!=null&&v!==''&&!videos[i]))fail(400,'Cole um link válido do YouTube ou deixe o campo vazio.');
       const descriptions={};for(const p of catalog.products){const value=input.descriptions?.[p.id];if(value!==undefined){if(typeof value!=='string'||[...value].length>35)fail(400,'As descrições devem ter até 35 caracteres.');descriptions[p.id]=value.trim()}}
+      const names={};for(const p of catalog.products){const value=input.names?.[p.id];if(value!==undefined){if(typeof value!=='string'||!value.trim()||[...value.trim()].length>35)fail(400,'Os nomes devem ter de 1 a 35 caracteres.');names[p.id]=value.trim()}}
+      if(!Array.isArray(input.removedProducts||[])||(input.removedProducts||[]).some(id=>!ids.has(id)))fail(400,'Produto inválido para exclusão.');const removedProducts=[...new Set(input.removedProducts||[])];
       if(!Array.isArray(input.customProducts||[])||(input.customProducts||[]).length>50)fail(400,'Você pode adicionar até 50 produtos.');
       const customIds=new Set(),customProducts=(input.customProducts||[]).map(p=>{if(!p||!/^custom-[a-f0-9-]{36}$/.test(p.id||'')||customIds.has(p.id)||typeof p.name!=='string'||!p.name.trim()||[...p.name.trim()].length>35||typeof p.description!=='string'||[...p.description].length>35||!UUID.test(p.image||''))fail(400,'Confira nome, foto e descrição dos novos produtos.');customIds.add(p.id);return{id:p.id,name:p.name.trim(),description:p.description.trim(),image:p.image}});
       return await locked(async()=>{const current=await load();if(input.revision!==current.data.revision)fail(409,'O site foi alterado em outra janela. Atualize o painel antes de salvar.');
         for(const value of [...Object.values(products),...customProducts.map(p=>p.image)].filter(Boolean)){if(dev()){try{await readFile(path.join(dev(),'images',value+'.image'))}catch{fail(400,'Uma foto enviada não foi encontrada. Tente enviá-la novamente.')}}else {const photo=await get('photos/'+value+'.image',{access:'private'});if(!photo)fail(400,'Uma foto enviada não foi encontrada.');await photo.stream.cancel()}}
-        const data={revision:randomUUID(),products,descriptions,customProducts,videos,updatedAt:new Date().toISOString()};await write(data,current.etag);return json(200,data)});
+        const data={revision:randomUUID(),products,names,removedProducts,descriptions,customProducts,videos,updatedAt:new Date().toISOString()};await write(data,current.etag);return json(200,data)});
     }
     fail(404,'Endereço não encontrado.');
   }catch(error){

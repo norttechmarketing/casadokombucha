@@ -3,6 +3,11 @@
   const imageUrl=id=>'/api/site?action=image&id='+id;
   window.siteMediaReady=fetch('/api/site',{cache:'no-store',signal:controller.signal}).then(response=>response.ok?response.json():null).then(data=>{
     if(!data)return;
+    const track=document.querySelector('.flavor-grid'),template=track?.querySelector('.flavor')?.cloneNode(true);
+    for(const id of data.removedProducts||[])document.querySelectorAll('.flavor-photo[data-flavor="'+CSS.escape(id)+'"]').forEach(photo=>photo.closest('.flavor').remove());
+    for(const [id,name]of Object.entries(data.names||{}))document.querySelectorAll('.flavor-photo[data-flavor="'+CSS.escape(id)+'"]').forEach(photo=>{
+      const card=photo.closest('.flavor');card.setAttribute('aria-label',name);card.querySelector('h3').textContent=name;photo.querySelector('.flavor-bottle>img').alt='Kombuchá '+name;const cta=card.querySelector('.flavor-cta');cta.setAttribute('aria-label','Fale conosco sobre '+name);const url=new URL(cta.href);url.searchParams.set('text','Olá! Vim pelo site e gostaria de mais informações sobre o kombuchá '+name+'.');cta.href=url.href;
+    });
     for(const [id,url]of Object.entries(data.products||{})){
       if(!/^\/api\/site\?action=image&id=[a-f0-9-]{36}$/.test(url))continue;
       document.querySelectorAll('.flavor-photo[data-flavor="'+CSS.escape(id)+'"]').forEach(photo=>{
@@ -13,7 +18,6 @@
     for(const [id,description]of Object.entries(data.descriptions||{})){
       document.querySelectorAll('.flavor-photo[data-flavor="'+CSS.escape(id)+'"]').forEach(photo=>{photo.closest('.flavor').querySelector('.flavor-copy p').textContent=description});
     }
-    const track=document.querySelector('.flavor-grid'),template=track?.querySelector('.flavor');
     for(const product of data.customProducts||[]){
       if(!template||!/^custom-[a-f0-9-]{36}$/.test(product.id)||!/^[a-f0-9-]{36}$/.test(product.image))continue;
       const card=template.cloneNode(true),photo=card.querySelector('.flavor-photo'),bottle=photo.querySelector('.flavor-bottle'),image=bottle.querySelector('img');

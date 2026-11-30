@@ -3,6 +3,9 @@
   const viewport=document.querySelector('.product-carousel');
   if(!viewport)return;
   const track=viewport.querySelector('.flavor-grid'),originals=[...track.children];
+  if(!originals.length){viewport.hidden=true;return}
+  const baseCards=[...originals];
+  while(originals.length<4){const card=baseCards[(originals.length-baseCards.length)%baseCards.length].cloneNode(true);card.dataset.repeat='true';card.setAttribute('aria-hidden','true');card.querySelectorAll('a,button').forEach(a=>a.tabIndex=-1);track.append(card);originals.push(card)}
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),speed=.065;
   let animation,cycle=0,visible=false,pointer=null,dragging=false,startX=0,startPhase=0,suppressClick=false,resizeTimer;
   const mod=(n,size)=>size?((n%size)+size)%size:0;
