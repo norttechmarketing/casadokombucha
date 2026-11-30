@@ -29,7 +29,7 @@
   }
   function sync(state){
     state.unsubscribe?.();state.unsubscribe=null;
-    if(!state.visible||document.hidden||reduced.matches){if(state.canvas.width){state.canvas.width=0;state.canvas.height=0;state.ctx=null;}return;}
+    if(!state.visible||document.hidden||reduced.matches||state.canvas.closest('.flavor-photo').dataset.customImage){if(state.canvas.width){state.canvas.width=0;state.canvas.height=0;state.ctx=null;}return;}
     prepare(state);if(!state.ready)return;
     if(!state.canvas.width){state.canvas.width=W;state.canvas.height=H;}
     state.ctx=state.canvas.getContext('2d');if(!state.ctx)return;state.last=0;

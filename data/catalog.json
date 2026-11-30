@@ -1,0 +1,230 @@
+{
+  "products": [
+    {
+      "id": "acerola",
+      "name": "Acerola & Laranja",
+      "targets": [
+        "acerola"
+      ],
+      "image": "/assets/acerola-gelada.webp",
+      "ingredient": "/assets/ingredientes-acerola-laranja.webp",
+      "light": "#ffe1c8",
+      "dark": "#efb193"
+    },
+    {
+      "id": "artesanal",
+      "name": "Fada Azul",
+      "targets": [
+        "artesanal",
+        "fada-azul"
+      ],
+      "image": "/assets/artesanal-gelada.webp",
+      "ingredient": "/assets/ingredientes-flores-azuis.webp",
+      "light": "#d5ecfd",
+      "dark": "#99bbdf"
+    },
+    {
+      "id": "hibisco",
+      "name": "Hibisco & Canela",
+      "targets": [
+        "hibisco"
+      ],
+      "image": "/assets/hibisco-gelada.webp",
+      "ingredient": "/assets/ingredientes-hibisco-canela.webp",
+      "light": "#f9d8e0",
+      "dark": "#d89cab"
+    },
+    {
+      "id": "malzbier",
+      "name": "Malzbier",
+      "targets": [
+        "malzbier"
+      ],
+      "image": "/assets/sabor-malzbier.webp",
+      "ingredient": null,
+      "light": "#e7d9cb",
+      "dark": "#c9ad95"
+    },
+    {
+      "id": "maca-verde",
+      "name": "Maçã Verde",
+      "targets": [
+        "maca-verde"
+      ],
+      "image": "/assets/sabor-maca-verde.webp",
+      "ingredient": "/assets/ingredientes-maca-verde.webp",
+      "light": "#edf1cd",
+      "dark": "#cbd8a7"
+    },
+    {
+      "id": "limao",
+      "name": "Limão",
+      "targets": [
+        "limao"
+      ],
+      "image": "/assets/sabor-limao.webp",
+      "ingredient": "/assets/ingredientes-limao.webp",
+      "light": "#f0f1cf",
+      "dark": "#cfdaa9"
+    },
+    {
+      "id": "abacaxi",
+      "name": "Abacaxi",
+      "targets": [
+        "abacaxi"
+      ],
+      "image": "/assets/sabor-abacaxi.webp",
+      "ingredient": "/assets/ingredientes-abacaxi.webp",
+      "light": "#fff1c4",
+      "dark": "#ead99d"
+    },
+    {
+      "id": "abacaxi-hortela",
+      "name": "Abacaxi com Hortelã",
+      "targets": [
+        "abacaxi-hortela"
+      ],
+      "image": "/assets/sabor-abacaxi-hortela.webp",
+      "ingredient": "/assets/ingredientes-abacaxi-hortela.webp",
+      "light": "#edf2d2",
+      "dark": "#c2d6ad"
+    },
+    {
+      "id": "detox",
+      "name": "Detox",
+      "targets": [
+        "detox"
+      ],
+      "image": "/assets/sabor-detox.webp",
+      "ingredient": "/assets/ingredientes-detox.webp",
+      "light": "#e5eed7",
+      "dark": "#bcd1a9"
+    },
+    {
+      "id": "gengibre",
+      "name": "Gengibre",
+      "targets": [
+        "gengibre"
+      ],
+      "image": "/assets/sabor-gengibre.webp",
+      "ingredient": "/assets/ingredientes-gengibre.webp",
+      "light": "#f6e6c9",
+      "dark": "#dec39a"
+    },
+    {
+      "id": "guarana",
+      "name": "Guaraná",
+      "targets": [
+        "guarana"
+      ],
+      "image": "/assets/sabor-guarana.webp",
+      "ingredient": "/assets/ingredientes-guarana.webp",
+      "light": "#f6e4ce",
+      "dark": "#ddbc97"
+    },
+    {
+      "id": "laranja",
+      "name": "Laranja",
+      "targets": [
+        "laranja"
+      ],
+      "image": "/assets/sabor-laranja.webp",
+      "ingredient": "/assets/ingredientes-laranja.webp",
+      "light": "#ffe5c9",
+      "dark": "#efbe95"
+    },
+    {
+      "id": "manga",
+      "name": "Manga",
+      "targets": [
+        "manga"
+      ],
+      "image": "/assets/sabor-manga.webp",
+      "ingredient": "/assets/ingredientes-manga.webp",
+      "light": "#ffebbd",
+      "dark": "#ecc88c"
+    },
+    {
+      "id": "maracuja",
+      "name": "Maracujá",
+      "targets": [
+        "maracuja"
+      ],
+      "image": "/assets/sabor-maracuja.webp",
+      "ingredient": "/assets/ingredientes-maracuja.webp",
+      "light": "#fff0be",
+      "dark": "#e7d18c"
+    },
+    {
+      "id": "vinho-tinto",
+      "name": "Vinho Tinto",
+      "targets": [
+        "vinho-tinto"
+      ],
+      "image": "/assets/sabor-vinho-tinto.webp",
+      "ingredient": "/assets/ingredientes-uvas.webp",
+      "light": "#eddae1",
+      "dark": "#cfacb8"
+    },
+    {
+      "id": "uva-bordo",
+      "name": "Uva Bordô",
+      "targets": [
+        "uva-bordo"
+      ],
+      "image": "/assets/sabor-uva-bordo.webp",
+      "ingredient": "/assets/ingredientes-uvas.webp",
+      "light": "#e9dbea",
+      "dark": "#c5a8cb"
+    },
+    {
+      "id": "quentao",
+      "name": "Quentão",
+      "targets": [
+        "quentao"
+      ],
+      "image": "/assets/sabor-quentao.webp",
+      "ingredient": "/assets/ingredientes-quentao.webp",
+      "light": "#f0dcd3",
+      "dark": "#d7b3a7"
+    },
+    {
+      "id": "frutas-vermelhas",
+      "name": "Frutas Vermelhas",
+      "targets": [
+        "frutas-vermelhas"
+      ],
+      "image": "/assets/sabor-frutas-vermelhas.webp",
+      "ingredient": "/assets/ingredientes-frutas-vermelhas.webp",
+      "light": "#f8dfe5",
+      "dark": "#e2b4c0"
+    },
+    {
+      "id": "goiaba",
+      "name": "Goiaba",
+      "targets": [
+        "goiaba"
+      ],
+      "image": "/assets/sabor-goiaba.webp",
+      "ingredient": "/assets/ingredientes-goiaba.webp",
+      "light": "#ffe0d6",
+      "dark": "#e9b6a6"
+    },
+    {
+      "id": "caju",
+      "name": "Caju",
+      "targets": [
+        "caju"
+      ],
+      "image": "/assets/sabor-caju.webp",
+      "ingredient": "/assets/ingredientes-caju.webp",
+      "light": "#fff0ce",
+      "dark": "#e5c99b"
+    }
+  ],
+  "videos": [
+    "LIWOmECvGu4",
+    "sEQEuLDyO0k",
+    "Je85InVTvcM"
+  ]
+}
