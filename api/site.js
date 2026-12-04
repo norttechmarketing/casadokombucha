@@ -61,6 +61,7 @@ export default async function handler(req,res){
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Vary','Cookie');
   const json=(status,data)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(data))};
   const url=new URL(req.url,'http://localhost'),action=url.searchParams.get('action')||'content';
+  let stage='request';
   try{
     if(req.method==='GET'){
       if(action==='session')return json(200,{configured:configured(),authenticated:session(req)});
@@ -105,12 +106,14 @@ export default async function handler(req,res){
       if(!Array.isArray(input.removedProducts||[])||(input.removedProducts||[]).some(id=>!ids.has(id)))fail(400,'Produto inválido para exclusão.');const removedProducts=[...new Set(input.removedProducts||[])];
       if(!Array.isArray(input.customProducts||[])||(input.customProducts||[]).length>50)fail(400,'Você pode adicionar até 50 produtos.');
       const customIds=new Set(),customProducts=(input.customProducts||[]).map(p=>{if(!p||!/^custom-[a-f0-9-]{36}$/.test(p.id||'')||customIds.has(p.id)||typeof p.name!=='string'||!p.name.trim()||[...p.name.trim()].length>35||typeof p.description!=='string'||[...p.description].length>35||!UUID.test(p.image||''))fail(400,'Confira nome, foto e descrição dos novos produtos.');customIds.add(p.id);return{id:p.id,name:p.name.trim(),description:p.description.trim(),image:p.image}});
-      return await locked(async()=>{const current=await load();if(input.revision!==current.data.revision)fail(409,'O site foi alterado em outra janela. Atualize o painel antes de salvar.');
-        for(const value of [...Object.values(products),...customProducts.map(p=>p.image)].filter(Boolean)){if(dev()){try{await readFile(path.join(dev(),'images',value+'.image'))}catch{fail(400,'Uma foto enviada não foi encontrada. Tente enviá-la novamente.')}}else {const photo=await get('photos/'+value+'.image',{access:'private'});if(!photo)fail(400,'Uma foto enviada não foi encontrada.');await photo.stream.cancel()}}
+      return await locked(async()=>{stage='load-content';const current=await load();if(input.revision!==current.data.revision)fail(409,'O site foi alterado em outra janela. Atualize o painel antes de salvar.');
+        stage='check-photos';for(const value of [...Object.values(products),...customProducts.map(p=>p.image)].filter(Boolean)){if(dev()){try{await readFile(path.join(dev(),'images',value+'.image'))}catch{fail(400,'Uma foto enviada não foi encontrada. Tente enviá-la novamente.')}}else {const photo=await get('photos/'+value+'.image',{access:'private'});if(!photo)fail(400,'Uma foto enviada não foi encontrada.');await photo.stream.cancel()}}
+        stage='write-content';if(input.verifyOnly===true){await write(current.data,current.etag);return json(200,{verified:true})}
         const data={revision:randomUUID(),products,names,removedProducts,descriptions,customProducts,videos,updatedAt:new Date().toISOString(),previous:version(current.data)};await write(data,current.etag);return json(200,managed(data))});
     }
     fail(404,'Endereço não encontrado.');
   }catch(error){
+    if(!error.status){let detail=String(error.message||'');for(const value of [process.env.BLOB_READ_WRITE_TOKEN,process.env.ADMIN_PASSWORD_HASH,process.env.ADMIN_SESSION_SECRET].filter(Boolean))detail=detail.split(value).join('[redacted]');console.error('[site-api]',JSON.stringify({action,stage,name:error.name,detail:detail.slice(0,600)}))}
     if(error.name==='BlobPreconditionFailedError'||error.name==='BlobAlreadyExistsError')return json(409,{error:'O site foi alterado em outra janela. Atualize o painel antes de salvar.'});
     return json(error.status||503,{error:error.status?error.message:'Não foi possível concluir agora. Tente novamente em alguns instantes.'});
   }
