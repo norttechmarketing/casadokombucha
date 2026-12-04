@@ -9,6 +9,7 @@ const catalog=JSON.parse(readFileSync(new URL('../data/catalog.json',import.meta
 const ids=new Set(catalog.products.map(p=>p.id)),scrypt=promisify(scryptCallback),attempts=new Map();
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const dev=()=>!process.env.VERCEL&&process.env.SITE_STORAGE_DIR;
+const adminEmail=()=>String(process.env.ADMIN_EMAIL||'moacirgualberto@gmail.com').trim().toLowerCase();
 const secret=()=>process.env.ADMIN_SESSION_SECRET||process.env.BLOB_READ_WRITE_TOKEN;
 const configured=()=>!!(process.env.ADMIN_PASSWORD_HASH&&secret()&&(dev()||process.env.BLOB_READ_WRITE_TOKEN));
 const initial=()=>({revision:'initial',products:Object.fromEntries([...ids].map(id=>[id,null])),names:{},removedProducts:[],descriptions:{},customProducts:[],videos:catalog.videos,updatedAt:null});
@@ -23,7 +24,7 @@ function session(req){
   try{const value=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('casa_session='))?.slice(13)||'';
     if(value.length>1024)return false;const [payload,mac]=value.split('.');
     if(!payload||!mac||!equal(sign(payload),mac))return false;
-    const parsed=JSON.parse(Buffer.from(payload,'base64url').toString());return parsed.exp>Date.now()&&parsed.email===(process.env.ADMIN_EMAIL||'kauenorttech@gmail.com');
+    const parsed=JSON.parse(Buffer.from(payload,'base64url').toString());return parsed.exp>Date.now()&&parsed.email===(adminEmail());
   }catch{return false}
 }
 function cookie(req,value,maxAge){return `casa_session=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${process.env.VERCEL||req.headers['x-forwarded-proto']==='https'?'; Secure':''}`}
@@ -84,8 +85,8 @@ export default async function handler(req,res){
       const data=await body(req);if(typeof data.password!=='string'||data.password.length>200)fail(401,'E-mail ou senha incorretos.');
       const [kind,cost,salt,hash]=process.env.ADMIN_PASSWORD_HASH.split('$');if(kind!=='scrypt'||!salt||!hash)fail(503,'O acesso do painel precisa ser configurado.');
       const candidate=await scrypt(data.password,salt,64,{N:Number(cost),maxmem:128*1024*1024});
-      if(String(data.email||'').trim().toLowerCase()!==(process.env.ADMIN_EMAIL||'kauenorttech@gmail.com')||!equal(candidate.toString('base64url'),hash)){recent.count++;attempts.set(ip,recent);fail(401,'E-mail ou senha incorretos.')}
-      attempts.delete(ip);const payload=Buffer.from(JSON.stringify({email:process.env.ADMIN_EMAIL||'kauenorttech@gmail.com',exp:now+28800000,nonce:randomUUID()})).toString('base64url');
+      if(String(data.email||'').trim().toLowerCase()!==(adminEmail())||!equal(candidate.toString('base64url'),hash)){recent.count++;attempts.set(ip,recent);fail(401,'E-mail ou senha incorretos.')}
+      attempts.delete(ip);const payload=Buffer.from(JSON.stringify({email:adminEmail(),exp:now+28800000,nonce:randomUUID()})).toString('base64url');
       res.setHeader('Set-Cookie',cookie(req,payload+'.'+sign(payload),28800));return json(200,{ok:true});
     }
     if(!session(req))fail(401,'Entre novamente para continuar.');
