@@ -583,7 +583,7 @@ body{overflow-x:clip}
 @media(max-width:760px){.hero .hero-copy>p.hero-region-price{font-size:17px}}
 
 
-.flavor-photo[data-custom-image] .flavor-bottle>img:not(.flavor-ingredients){object-fit:contain}
+.flavor-photo[data-custom-image] .flavor-bottle>img:not(.flavor-ingredients){object-fit:cover;object-position:center}
 .flavor-photo[data-custom-image] .flavor-ingredients,.flavor-photo[data-custom-image] .product-fizz-canvas{display:none}
 
 
